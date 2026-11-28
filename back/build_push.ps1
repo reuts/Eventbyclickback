@@ -5,7 +5,7 @@
 $GITHUB_USERNAME = "avi-adam"
 $REPO_NAME = "strapievent"
 $IMAGE_NAME = "ghcr.io/${GITHUB_USERNAME}/${REPO_NAME}"
-$VERSION = "1.0.16"
+$VERSION = "1.0.17"
 $TIMESTAMP = Get-Date -Format "yyyyMMdd-HHmmss"
 
 Write-Host ""
