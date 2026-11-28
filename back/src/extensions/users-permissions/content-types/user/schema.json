@@ -84,6 +84,11 @@
       "type": "boolean",
       "default": false
     },
+    "audience": {
+      "type": "enumeration",
+      "enum": ["general", "haredi"],
+      "default": "general"
+    },
     "legacy_id": {
       "type": "integer"
     },
