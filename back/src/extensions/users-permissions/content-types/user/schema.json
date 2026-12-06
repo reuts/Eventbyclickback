@@ -71,6 +71,9 @@
     "last_name": {
       "type": "string"
     },
+    "phone": {
+      "type": "string"
+    },
     "date_of_birth": {
       "type": "date"
     },
@@ -97,6 +100,12 @@
       "relation": "oneToMany",
       "target": "api::player.player",
       "mappedBy": "owner"
+    },
+    "access": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::access.access",
+      "mappedBy": "user"
     }
   }
 }

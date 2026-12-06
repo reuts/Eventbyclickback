@@ -1,0 +1,47 @@
+{
+  "kind": "collectionType",
+  "collectionName": "accesses",
+  "info": {
+    "singularName": "access",
+    "pluralName": "accesses",
+    "displayName": "access",
+    "description": "Per-account subscription state. A cache computed from the account's paid orders in 1LEV1 (rikma 59), plus the operator's notes. Never exposed to the Authenticated role: the customer must not read admin_notes."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "user": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "access"
+    },
+    "access_until": {
+      "type": "datetime"
+    },
+    "lifetime": {
+      "type": "boolean",
+      "default": false
+    },
+    "trial_ends_at": {
+      "type": "datetime"
+    },
+    "plan_name": {
+      "type": "string"
+    },
+    "last_paid_at": {
+      "type": "datetime"
+    },
+    "last_order_ref": {
+      "type": "string"
+    },
+    "synced_at": {
+      "type": "datetime"
+    },
+    "admin_notes": {
+      "type": "text"
+    }
+  }
+}
