@@ -430,6 +430,46 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiAccessAccess extends Struct.CollectionTypeSchema {
+  collectionName: 'accesses';
+  info: {
+    description: "Per-account subscription state. A cache computed from the account's paid orders in 1LEV1 (rikma 59), plus the operator's notes. Never exposed to the Authenticated role: the customer must not read admin_notes.";
+    displayName: 'access';
+    pluralName: 'accesses';
+    singularName: 'access';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    access_until: Schema.Attribute.DateTime;
+    admin_notes: Schema.Attribute.Text;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    last_order_ref: Schema.Attribute.String;
+    last_paid_at: Schema.Attribute.DateTime;
+    lifetime: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::access.access'
+    > &
+      Schema.Attribute.Private;
+    plan_name: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    synced_at: Schema.Attribute.DateTime;
+    trial_ends_at: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<
+      'oneToOne',
+      'plugin::users-permissions.user'
+    >;
+  };
+}
+
 export interface ApiCampaignCampaign extends Struct.CollectionTypeSchema {
   collectionName: 'campaigns';
   info: {
@@ -589,6 +629,8 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
   attributes: {
     abstract: Schema.Attribute.RichText;
     abstract_bg: Schema.Attribute.String;
+    accessibility_enabled: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
     additional_file: Schema.Attribute.Media<'files'>;
     avatar_on_register: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<true>;
@@ -597,6 +639,12 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
     bottom_image: Schema.Attribute.Media<'images'>;
     branded: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     consolidated: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    cover_bg_color: Schema.Attribute.String;
+    cover_layout: Schema.Attribute.Enumeration<
+      ['full', 'color', 'split_blur', 'split_panel']
+    >;
+    cover_side: Schema.Attribute.Enumeration<['right', 'left']> &
+      Schema.Attribute.DefaultTo<'right'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -644,6 +692,7 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
       Schema.Attribute.DefaultTo<false>;
     hash: Schema.Attribute.UID<'name'>;
     image: Schema.Attribute.Media<'images'>;
+    image_desktop: Schema.Attribute.Media<'images'>;
     image_seo: Schema.Attribute.Media<'images'>;
     image2: Schema.Attribute.Media<'images'>;
     is_event_type: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
@@ -662,7 +711,7 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
     meeting_url: Schema.Attribute.String;
     name: Schema.Attribute.String & Schema.Attribute.Required;
     name_position: Schema.Attribute.Enumeration<
-      ['top', 'bottom', 'center', 'left', 'right', 'none']
+      ['top', 'bottom', 'image_bottom', 'center', 'left', 'right', 'none']
     > &
       Schema.Attribute.DefaultTo<'bottom'>;
     page_type: Schema.Attribute.Enumeration<
@@ -719,7 +768,7 @@ export interface ApiPagePage extends Struct.CollectionTypeSchema {
     spintowin_token: Schema.Attribute.String;
     submit_btn_text: Schema.Attribute.String;
     text_color: Schema.Attribute.String & Schema.Attribute.DefaultTo<'#ffffff'>;
-    ticket_link: Schema.Attribute.String;
+    ticket_link: Schema.Attribute.Text;
     time: Schema.Attribute.Time;
     time_text: Schema.Attribute.String;
     type_of_registration: Schema.Attribute.String;
@@ -1283,6 +1332,9 @@ export interface PluginUsersPermissionsUser
     timestamps: true;
   };
   attributes: {
+    access: Schema.Attribute.Relation<'oneToOne', 'api::access.access'>;
+    audience: Schema.Attribute.Enumeration<['general', 'haredi']> &
+      Schema.Attribute.DefaultTo<'general'>;
     blocked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     confirmationToken: Schema.Attribute.String & Schema.Attribute.Private;
     confirmed: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
@@ -1313,6 +1365,7 @@ export interface PluginUsersPermissionsUser
       Schema.Attribute.SetMinMaxLength<{
         minLength: 6;
       }>;
+    phone: Schema.Attribute.String;
     players: Schema.Attribute.Relation<'oneToMany', 'api::player.player'>;
     provider: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
@@ -1344,6 +1397,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::access.access': ApiAccessAccess;
       'api::campaign.campaign': ApiCampaignCampaign;
       'api::email-template.email-template': ApiEmailTemplateEmailTemplate;
       'api::event-type.event-type': ApiEventTypeEventType;
